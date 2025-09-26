@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKU Auditor - Professional Automotive Parts Research</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .slide-up { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .processing { animation: pulse 2s infinite; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">
+                <i class="fas fa-search-plus text-blue-600 mr-3"></i>
+                SKU Auditor Pro
+            </h1>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                Professional automotive parts research and data enhancement system. 
+                Verify and improve SKU information using verified web sources and industry standards.
+            </p>
+        </div>
+
+        <!-- Main Application -->
+        <div x-data="skuAuditorApp()" class="max-w-6xl mx-auto">
+            
+            <!-- Tab Navigation -->
+            <div class="flex space-x-1 mb-8 bg-white rounded-lg p-1 shadow-sm border">
+                <button @click="activeTab = 'single'" 
+                        :class="activeTab === 'single' ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                        class="flex-1 py-3 px-6 rounded-md font-medium transition-all duration-200">
+                    <i class="fas fa-search mr-2"></i>Single SKU Audit
+                </button>
+                <button @click="activeTab = 'batch'" 
+                        :class="activeTab === 'batch' ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                        class="flex-1 py-3 px-6 rounded-md font-medium transition-all duration-200">
+                    <i class="fas fa-file-csv mr-2"></i>Batch Processing
+                </button>
+                <button @click="activeTab = 'results'" 
+                        :class="activeTab === 'results' ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'"
+                        class="flex-1 py-3 px-6 rounded-md font-medium transition-all duration-200">
+                    <i class="fas fa-download mr-2"></i>Download Results
+                </button>
+            </div>
+
+            <!-- Single SKU Tab -->
+            <div x-show="activeTab === 'single'" class="fade-in">
+                <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-barcode text-blue-600 mr-2"></i>
+                        Single SKU Research & Enhancement
+                    </h2>
+                    
+                    <form @submit.prevent="auditSingleSKU()" class="space-y-6">
+                        <!-- SKU Field (Required) -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                SKU / Part Number <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" x-model="singleSKU.sku" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="Enter SKU (e.g., CD4148, UE40893)">
+                        </div>
+
+                        <!-- Existing Information (Optional) -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Current Description <span class="text-gray-400">(optional)</span>
+                                </label>
+                                <input type="text" x-model="singleSKU.description"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="Existing title/short name">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Current Quantity <span class="text-gray-400">(optional)</span>
+                                </label>
+                                <input type="text" x-model="singleSKU.number_required"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="e.g., 2 per car, 1 per wheel">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Current Additional Information <span class="text-gray-400">(optional)</span>
+                            </label>
+                            <textarea x-model="singleSKU.additional_info" rows="3"
+                                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                      placeholder="Existing summary or technical details"></textarea>
+                        </div>
+
+                        <!-- Category Fields -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Current Main Category <span class="text-gray-400">(optional)</span>
+                                </label>
+                                <input type="text" x-model="singleSKU.main_category"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="e.g., Brakes & Hydraulics">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Current Sub Category <span class="text-gray-400">(optional)</span>
+                                </label>
+                                <input type="text" x-model="singleSKU.sub_category"
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                       placeholder="e.g., Brake Caliper">
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="flex justify-center">
+                            <button type="submit" :disabled="processing" 
+                                    class="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-200 flex items-center">
+                                <i class="fas fa-search-plus mr-2" :class="processing ? 'animate-spin' : ''"></i>
+                                <span x-text="processing ? 'Researching SKU...' : 'Research & Enhance SKU'"></span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Single SKU Results -->
+                <div x-show="singleResult" class="bg-white rounded-lg shadow-lg p-8 slide-up">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                        Enhanced SKU Information
+                    </h3>
+                    <div class="grid gap-4" x-show="singleResult">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <strong class="text-gray-700">1) SKU:</strong> 
+                            <span class="text-gray-900 font-mono" x-text="singleResult?.sku"></span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <strong class="text-gray-700">2) Description:</strong> 
+                            <span class="text-gray-900" x-text="singleResult?.description"></span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <strong class="text-gray-700">3) Additional info:</strong> 
+                            <span class="text-gray-900" x-text="singleResult?.additional_info"></span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <strong class="text-gray-700">4) Number required:</strong> 
+                            <span class="text-gray-900" x-text="singleResult?.number_required || '[Research required - not found]'"></span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <strong class="text-gray-700">5) Main Category:</strong> 
+                            <span class="text-gray-900" x-text="singleResult?.main_category"></span>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <strong class="text-gray-700">6) Sub Category:</strong> 
+                            <span class="text-gray-900" x-text="singleResult?.sub_category"></span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-500">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        <span x-text="`Research completed using ${singleResult?.sources_used || 0} verified sources`"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Processing Tab -->
+            <div x-show="activeTab === 'batch'" class="fade-in">
+                <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-file-upload text-blue-600 mr-2"></i>
+                        Batch CSV Processing
+                    </h2>
+                    
+                    <!-- File Upload Area -->
+                    <div class="mb-6">
+                        <div @drop.prevent="handleFileDrop($event)" 
+                             @dragover.prevent @dragenter.prevent
+                             class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors duration-200">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                            <p class="text-xl text-gray-600 mb-2">Drop your CSV file here</p>
+                            <p class="text-gray-500 mb-4">or</p>
+                            <input type="file" @change="handleFileSelect($event)" accept=".csv" 
+                                   class="hidden" id="csv-upload">
+                            <label for="csv-upload" 
+                                   class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg cursor-pointer transition-colors duration-200">
+                                Choose CSV File
+                            </label>
+                        </div>
+                        
+                        <div x-show="selectedFile" class="mt-4 p-4 bg-blue-50 rounded-lg">
+                            <p class="text-blue-800">
+                                <i class="fas fa-file-csv mr-2"></i>
+                                Selected: <span x-text="selectedFile?.name"></span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- CSV Format Information -->
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                        <h4 class="font-medium text-yellow-800 mb-2">
+                            <i class="fas fa-info-circle mr-2"></i>CSV Format Requirements
+                        </h4>
+                        <p class="text-yellow-700 text-sm">
+                            Required column: <code class="bg-yellow-100 px-1 rounded">sku</code><br>
+                            Optional columns: <code class="bg-yellow-100 px-1 rounded">description</code>, 
+                            <code class="bg-yellow-100 px-1 rounded">additional_info</code>, 
+                            <code class="bg-yellow-100 px-1 rounded">number_required</code>, 
+                            <code class="bg-yellow-100 px-1 rounded">main_category</code>, 
+                            <code class="bg-yellow-100 px-1 rounded">sub_category</code>
+                        </p>
+                    </div>
+
+                    <!-- Process Button -->
+                    <div class="flex justify-center">
+                        <button @click="processBatchCSV()" :disabled="!selectedFile || processing"
+                                class="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-200 flex items-center">
+                            <i class="fas fa-cogs mr-2" :class="processing ? 'animate-spin' : ''"></i>
+                            <span x-text="processing ? 'Processing Batch...' : 'Process Batch CSV'"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Batch Results -->
+                <div x-show="batchResults.length > 0" class="bg-white rounded-lg shadow-lg p-8 slide-up">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-list-check text-green-600 mr-2"></i>
+                        Batch Processing Results
+                    </h3>
+                    
+                    <div class="mb-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-green-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-green-600" x-text="batchResults.length"></div>
+                            <div class="text-green-700">Successfully Processed</div>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-red-600" x-text="batchErrors.length"></div>
+                            <div class="text-red-700">Errors</div>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-blue-600" x-text="batchResults.length + batchErrors.length"></div>
+                            <div class="text-blue-700">Total Rows</div>
+                        </div>
+                    </div>
+
+                    <!-- Error Messages -->
+                    <div x-show="batchErrors.length > 0" class="mb-6">
+                        <h4 class="font-medium text-red-800 mb-2">Processing Errors:</h4>
+                        <div class="bg-red-50 rounded-lg p-4 max-h-40 overflow-y-auto">
+                            <template x-for="error in batchErrors">
+                                <p class="text-red-700 text-sm" x-text="error"></p>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Sample Results -->
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">SKU</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Main Category</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sub Category</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <template x-for="result in batchResults.slice(0, 5)">
+                                    <tr>
+                                        <td class="px-4 py-3 text-sm font-mono text-gray-900" x-text="result.sku"></td>
+                                        <td class="px-4 py-3 text-sm text-gray-900" x-text="result.description"></td>
+                                        <td class="px-4 py-3 text-sm text-gray-900" x-text="result.main_category"></td>
+                                        <td class="px-4 py-3 text-sm text-gray-900" x-text="result.sub_category"></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                        <p x-show="batchResults.length > 5" class="text-sm text-gray-500 mt-2 text-center">
+                            Showing first 5 results. Download full results below.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Download Tab -->
+            <div x-show="activeTab === 'results'" class="fade-in">
+                <div class="bg-white rounded-lg shadow-lg p-8 text-center">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-6">
+                        <i class="fas fa-download text-blue-600 mr-2"></i>
+                        Download Results
+                    </h2>
+                    
+                    <p class="text-gray-600 mb-8 max-w-2xl mx-auto">
+                        Download all processed SKU audit results in CSV format. 
+                        Results include enhanced descriptions, categorization, and research sources.
+                    </p>
+                    
+                    <button @click="downloadResults()" :disabled="downloading"
+                            class="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium py-3 px-8 rounded-lg transition-colors duration-200 flex items-center mx-auto">
+                        <i class="fas fa-file-csv mr-2" :class="downloading ? 'animate-pulse' : ''"></i>
+                        <span x-text="downloading ? 'Preparing Download...' : 'Download All Results (CSV)'"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Global Error/Success Messages -->
+            <div x-show="message" 
+                 :class="messageType === 'error' ? 'bg-red-50 border-red-200 text-red-800' : 'bg-green-50 border-green-200 text-green-800'"
+                 class="fixed top-4 right-4 border rounded-lg p-4 shadow-lg slide-up max-w-md">
+                <div class="flex items-center">
+                    <i :class="messageType === 'error' ? 'fas fa-exclamation-triangle text-red-600' : 'fas fa-check-circle text-green-600'" class="mr-2"></i>
+                    <span x-text="message"></span>
+                    <button @click="message = ''" class="ml-4 text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function skuAuditorApp() {
+            return {
+                activeTab: 'single',
+                processing: false,
+                downloading: false,
+                message: '',
+                messageType: 'success',
+                
+                // Single SKU
+                singleSKU: {
+                    sku: '',
+                    description: '',
+                    additional_info: '',
+                    number_required: '',
+                    main_category: '',
+                    sub_category: ''
+                },
+                singleResult: null,
+                
+                // Batch processing
+                selectedFile: null,
+                batchResults: [],
+                batchErrors: [],
+                
+                showMessage(msg, type = 'success') {
+                    this.message = msg;
+                    this.messageType = type;
+                    setTimeout(() => { this.message = ''; }, 5000);
+                },
+                
+                async auditSingleSKU() {
+                    if (!this.singleSKU.sku.trim()) {
+                        this.showMessage('SKU is required', 'error');
+                        return;
+                    }
+                    
+                    this.processing = true;
+                    this.singleResult = null;
+                    
+                    try {
+                        const response = await fetch('/audit', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(this.singleSKU)
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            this.singleResult = data.result;
+                            this.showMessage('SKU audit completed successfully!');
+                        } else {
+                            this.showMessage(data.error || 'Audit failed', 'error');
+                        }
+                    } catch (error) {
+                        this.showMessage('Network error: ' + error.message, 'error');
+                    } finally {
+                        this.processing = false;
+                    }
+                },
+                
+                handleFileDrop(event) {
+                    const files = event.dataTransfer.files;
+                    if (files.length > 0) {
+                        this.selectedFile = files[0];
+                    }
+                },
+                
+                handleFileSelect(event) {
+                    if (event.target.files.length > 0) {
+                        this.selectedFile = event.target.files[0];
+                    }
+                },
+                
+                async processBatchCSV() {
+                    if (!this.selectedFile) {
+                        this.showMessage('Please select a CSV file', 'error');
+                        return;
+                    }
+                    
+                    this.processing = true;
+                    this.batchResults = [];
+                    this.batchErrors = [];
+                    
+                    try {
+                        const formData = new FormData();
+                        formData.append('file', this.selectedFile);
+                        
+                        const response = await fetch('/audit-batch', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            this.batchResults = data.results || [];
+                            this.batchErrors = data.errors || [];
+                            this.showMessage(`Batch processing completed! ${data.total_processed} processed, ${data.total_errors} errors.`);
+                        } else {
+                            this.showMessage(data.error || 'Batch processing failed', 'error');
+                        }
+                    } catch (error) {
+                        this.showMessage('Network error: ' + error.message, 'error');
+                    } finally {
+                        this.processing = false;
+                    }
+                },
+                
+                async downloadResults() {
+                    this.downloading = true;
+                    
+                    try {
+                        const response = await fetch('/download-results');
+                        
+                        if (response.ok) {
+                            const blob = await response.blob();
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `sku_audit_results_${new Date().toISOString().slice(0,10)}.csv`;
+                            document.body.appendChild(a);
+                            a.click();
+                            window.URL.revokeObjectURL(url);
+                            document.body.removeChild(a);
+                            this.showMessage('Results downloaded successfully!');
+                        } else {
+                            const error = await response.json();
+                            this.showMessage(error.error || 'Download failed', 'error');
+                        }
+                    } catch (error) {
+                        this.showMessage('Download error: ' + error.message, 'error');
+                    } finally {
+                        this.downloading = false;
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: sku-auditor
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --timeout 120 app:app
+    plan: free
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHONUNBUFFERED
+        value: "1"
+    disk:
+      name: sku-auditor-disk
+      mountPath: /app/data
+      sizeGB: 1
+    region: oregon

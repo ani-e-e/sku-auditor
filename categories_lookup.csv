@@ -1,0 +1,33 @@
+j_category,j_category_main,j_category_sub
+brake,Brakes & Hydraulics,Brake Caliper
+fuel,Engine,Fuel System
+engine,Engine,Engine Components
+transmission,Transmission,Transmission Components
+suspension,Suspension & Steering,Suspension Components
+steering,Suspension & Steering,Steering Components
+electrical,Electrical,Electrical Components
+sensor,Electrical,Sensors
+cooling,Engine,Cooling System
+exhaust,Exhaust,Exhaust System
+body,Body & Trim,Exterior
+interior,Body & Trim,Interior
+hvac,Climate Control,HVAC System
+lighting,Electrical,Lighting
+ignition,Electrical,Ignition System
+drivetrain,Drivetrain,Drivetrain Components
+wheels,Wheels & Tires,Wheels
+tires,Wheels & Tires,Tires
+filters,Maintenance,Filters
+fluids,Maintenance,Fluids
+belts,Engine,Belts & Hoses
+hoses,Engine,Belts & Hoses
+gaskets,Engine,Gaskets & Seals
+seals,Engine,Gaskets & Seals
+bearings,Drivetrain,Bearings
+bushings,Suspension & Steering,Bushings
+clips,Body & Trim,Fasteners
+fasteners,Body & Trim,Fasteners
+glass,Body & Trim,Glass
+mirrors,Body & Trim,Mirrors
+trim,Body & Trim,Trim
+upholstery,Body & Trim,Interior
